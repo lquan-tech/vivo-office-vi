@@ -68,6 +68,8 @@ function extra(nodes, file, text) {
   if (['info','log','warn','debug','error','Error','sendTask','commonLog'].includes(fn)) return false;
   // This is the persisted notebook name used by an SQL lookup, not a menu.
   if (file === 'app-modules-note.js' && key === 'name' && text === '蓝心小V') return false;
+  if (file === 'app-modules-note.js' && /^(p|h[1-6]|ParaIndent|ParaOutdent)$/.test(key) &&
+      /^(正文|标题[1-6]|增加缩进|减少缩进)$/.test(text)) return true;
   if (['135.js','app-modules-note.js'].includes(file) && method === 'menuList' && key === 'unit' && text === '字') return true;
   if (file === '134.js' && method === 'folderName' && /^(全部|录音机|电话|应用|最近删除)$/.test(text)) return true;
   // Album navigation uses IDs. Do not change clientBucketDisplayName, paths
@@ -155,14 +157,28 @@ function scan(bytes, file) {
     // app-components contains separate structured locale dictionaries. They
     // must be paired by locale key, not indexed as individual literals.
     if (file === 'app-components.js' && nodes.some(p => p.type === 'Property' && keyName(p.key) === 'la')) return;
-    if (!isDisplay(nodes) && !extra(nodes, file, text)) return;
+    if (file.startsWith('tinymce/')) {
+      // Only menu/toolbar labels and user-facing messages, never prompt
+      // templates, commands, document content or analytics events.
+      const prop = nodes.at(-2);
+      const key = keyName(prop.key);
+      const label = prop.type === 'Property' && prop.value === nodes.at(-1) &&
+        (['text','tooltip','tip'].includes(key) ||
+         (key === 'message' && /^(已达输入上限|恢复失败，请稍后再试|复制失败|请先输入内容)$/.test(text)) ||
+         (key === 'name' && menuLabels.has(text)) ||
+         (file === 'tinymce/vnoteheading' && /^(正文|标题 [1-4])$/.test(text)) ||
+         (file === 'tinymce/vnotebase' && key === 'VnoteApplyHeading-p'));
+      if (!label && !(file === 'tinymce/popover' && /^(回到AI总结|下一处)$/.test(text))) return;
+    } else if (!isDisplay(nodes) && !extra(nodes, file, text)) return;
     if (start < pos) throw new Error('Unexpected order');
     offset += Buffer.byteLength(src.slice(pos, start));
     const len = Buffer.byteLength(src.slice(start, end));
     const method = keyName(nodes.findLast(p => p.type === 'MethodDefinition')?.key);
     const key = keyName(nodes.findLast(p => p.type === 'Property')?.key);
     const field = [offset, len, text, kind];
-    if (weekday(file, key, text)) field.push('weekday');
+    if (file === 'app-modules.js' && key === 'folderName' && text === '最近删除') field.push('album-trash');
+    else if (file === 'app-modules.js' && key === 'folderName' && text === '录屏') field.push('album-video');
+    else if (weekday(file, key, text)) field.push('weekday');
     else if (key === 'label' && text === '周') field.push('capital');
     else if ((calendarData.has(file) && text === '节') || (method === 'formatRule' && text === '重复') ||
              (method === 'ordinary' && text === ' 周') || (method === 'yearText' && text === '年') ||
@@ -227,6 +243,20 @@ for (const [archive, folder] of [['resources/app.asar', 'dist/electron'], ['vivo
     if (!/[\u3400-\u9fff]/.test(data.toString('utf8'))) continue;
     const fields = scan(data, folder === 'dist' ? 'vc/'+name : name);
     if (fields.length) result[folder+'/'+name] = {sha256:createHash('sha256').update(data).digest('hex'),fields};
+  }
+  if (folder === 'dist/electron') {
+    const tiny = tree.files.static.files.tinymce.files;
+    for (const [version, dir] of Object.entries(tiny)) {
+      for (const [plugin, subdir] of Object.entries(dir.files?.plugins?.files ?? {})) {
+        const entry = subdir.files?.['plugin.min.js'];
+        if (!entry) continue;
+        const data = read(base+Number(entry.offset),entry.size);
+        if (!/[\u3400-\u9fff]/.test(data.toString('utf8'))) continue;
+        const fields = scan(data, 'tinymce/'+plugin);
+        const name = `${folder}/static/tinymce/${version}/plugins/${plugin}/plugin.min.js`;
+        if (fields.length) result[name] = {sha256:createHash('sha256').update(data).digest('hex'),fields};
+      }
+    }
   }
   fs.closeSync(fd);
 }

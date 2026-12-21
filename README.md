@@ -19,7 +19,7 @@ Công cụ tiếng Việt dành cho **vivo Office / PC Suite 7.2.1 bản Trung Q
 
 Phiên bản 1.2.0 bổ sung nhãn thanh bên, thẻ Trang chủ, dịch vụ đám mây, **Cài đặt → Đồng bộ** và các câu ghép theo trạng thái đăng nhập. Bản này cũng dịch menu Album, tiêu đề Ghi âm, tên các thứ, ngày âm lịch và 24 tiết khí trong Lịch.
 
-Ngoài ra còn có Ghi chú, quản lý tệp, sao lưu, kết nối, vivoControl 3.0.6, màn hình riêng tư và hộp chọn camera. Với đầy đủ thành phần, công cụ xử lý **3.643 mục từ điển** và **5.141 vị trí nhãn**. Một số câu dùng lại ở nhiều cửa sổ.
+Ngoài ra còn có trình soạn thảo Ghi chú, quản lý tệp, sao lưu, kết nối, vivoControl 3.0.6, màn hình riêng tư và hộp chọn camera. Với đầy đủ thành phần, công cụ xử lý **3.977 mục từ điển** và **5.492 vị trí nhãn**. Một số câu dùng lại ở nhiều cửa sổ.
 
 Trong ô Lịch, ngày âm được ghi bằng số. Ngày đầu tháng có thêm số tháng, ví dụ `1/11` là mùng một tháng 11 âm lịch. Chữ `N` sau số tháng đánh dấu tháng nhuận. Ứng dụng vẫn dùng lịch và ngày lễ của bản nội địa.
 

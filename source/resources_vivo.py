@@ -178,6 +178,10 @@ class Catalog:
                 source = "关闭同步"
             elif form == ["permanent"]:
                 source = "永久操作"
+            elif form == ["album-trash"]:
+                source = "相册最近删除"
+            elif form == ["album-video"]:
+                source = "相册录屏"
             elif form == ["weekday"]:
                 source = "周" + source
             elif form == ["relative-day"]:
@@ -273,10 +277,16 @@ def editor(archive, catalog):
         data = archive.read(name).decode("utf-8-sig")
         require(data.startswith("tinymce.addI18n("), "Gói soạn thảo không tương thích.")
         return json.loads(data[data.index("{"):data.rindex("}")].rstrip().rstrip(",") + "}")
-    cn, vi = parse(file), parse(file.replace("zh_CN.js","vi_VN.js"))
-    catalog.remember(cn, vi)
-    edited = catalog.merge("Soạn thảo", cn, vi)
-    return file, b"tinymce.addI18n('zh_CN'," + compact(edited) + b");\n"
+    vi = parse(file.replace("zh_CN.js","vi_VN.js"))
+    edits = {}
+    # Khi mở ghi chú, bản nội địa chuyển từ zh_CN sang zh_CN_in.
+    for language, title in (("zh_CN", "Soạn thảo"), ("zh_CN_in", "Soạn thảo nội địa")):
+        path = file.replace("zh_CN.js", language + ".js")
+        cn = parse(path)
+        catalog.remember(cn, vi)
+        edited = catalog.merge(title, cn, vi)
+        edits[path] = f"tinymce.addI18n('{language}',".encode() + compact(edited) + b");\n"
+    return edits
 
 
 def replace_one(src, old, new, where):
@@ -392,10 +402,10 @@ def app_edits(archive, catalog):
     cn, vi = bundled_locales(archive)
     for group, data in cn.items():
         catalog.remember(data, vi.get(group, {}))
-    tiny_name, tiny = editor(archive, catalog)
+    tiny = editor(archive, catalog)
     tables = {g: catalog.merge(g, data, vi.get(g, {})) for g,data in cn.items() if data}
     components = PC + "app-components.js"
-    edits = {PC+"locales/zh_CN/framework.json": compact(tables["framework"]), tiny_name: tiny,
+    edits = {PC+"locales/zh_CN/framework.json": compact(tables["framework"]), **tiny,
              components: component_labels(catalog.labels(components, archive.read(components)), catalog)}
     for path in catalog.index.keys() | {PC + p for p in RENDERERS}:
         if not path.startswith(PC) or path == components:
