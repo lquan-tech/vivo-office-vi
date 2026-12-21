@@ -1,0 +1,38 @@
+# Việt hóa vivo Office 7.2.1
+
+`VietHoa.py` dùng Python 3.11+ và Tk. Từ thư mục `source`:
+
+```powershell
+python VietHoa.py
+python VietHoa.py --root 'C:\Program Files (x86)\pcsuite' scan
+```
+
+`scan` chỉ kiểm tra. `apply` ghi sau khi tạo bản sao và xác minh. `update` dựng lại các gói từ bản sao gốc, kiểm tra xong mới chuyển từ bản dịch cũ sang bản mới. `restore` khôi phục các tệp gốc. Dùng bản sao thư mục khi phát triển. Đóng gói từ `source` bằng Python 3.13 và PyInstaller 6.17:
+
+```powershell
+python -m pip install pyinstaller==6.17.0
+python -m PyInstaller --onefile --windowed --noupx --icon vi.ico --add-data 'vi.json;.' --add-data 'ui.json;.' --add-data 'vi.ico;.' VietHoa.py
+```
+
+## Tài nguyên
+
+- `resources_vivo.py` đọc hai gói ASAR. Các tệp `locales-*.js` ánh xạ tên bảng sang số mô-đun. `framework.json` là mốc để tìm nhóm `JSON.parse` trong Webpack. Công cụ ghép theo khóa, kiểm tra biến và dùng `vi.json` để bổ sung. Bản nội địa dùng `zh_CN` nên chỉ nội dung hiển thị được thay trong nhánh này. Các chuỗi trong tệp chỉnh sửa TinyMCE, bộ chọn ngày, HTML và tài nguyên riêng của vivoControl được xử lý riêng.
+- `ui.json` chứa vị trí byte của chuỗi giao diện, kiểu chuỗi, cách ghép nếu cần và SHA-256 từng tệp. Công cụ kiểm tra trước khi dùng chỉ mục. `index-ui.cjs` chỉ dùng khi phát triển để phân tích cú pháp với Acorn của Node 24, không thực thi mã ứng dụng. Dùng thư mục **gốc chưa Việt hóa** để dựng lại chỉ mục: `node --expose-internals index-ui.cjs 'C:\Program Files (x86)\pcsuite' ui-new.json`. Khi đổi phiên bản cần đối chiếu lại tên gói, cấu trúc, ánh xạ mô-đun và bản dịch, rồi thử trên bản sao.
+- Chỉ dịch các vị trí hiển thị đã rà soát. Các thẻ Trang chủ ghép nội dung qua `XX` và `YY`; hộp đồng bộ dùng tên hiển thị để chọn thao tác nên phải cập nhật cả các phép so sánh và không được đặt trùng tên. Với `app-components.js`, áp dụng chỉ mục trên dữ liệu gốc trước khi thay bảng điều khiển.
+- `calendar_display` xử lý riêng các biểu thức ghép ngày, tháng, thứ và mô tả lặp sau khi kiểm tra SHA-256 của từng gói JS. Các mẫu có số lần khớp cố định. Khi đổi phiên bản cần đối chiếu lại cả các mẫu này. Giữ trường ngày âm dạng chữ dùng nội bộ, dữ liệu `RRULE`, tên thư mục lưu trữ và giá trị tra cứu của ứng dụng.
+- `installer.py` chỉ ghi bốn đường dẫn trong `TARGETS` và thư mục sao lưu. Dữ liệu khác trong ASAR được chép nguyên byte. Metadata kích thước, vị trí, SHA-256 và các khối của mục chỉnh sửa được tính lại. Tài nguyên Qt RCC v2 được cập nhật ở bảng chọn camera.
+- Trên Windows, dùng `ReplaceFileW` khi cài và khôi phục để giữ DACL của tài nguyên. Tạo thư mục dựng gói bằng `mkdir` thông thường để tệp sao lưu và `active.json` kế thừa quyền đọc. Không dùng `TemporaryDirectory` để chuyển trực tiếp tệp vào thư mục cài đặt: khi chạy nâng quyền, Python 3.13 có thể giới hạn quyền đọc ở tài khoản quản trị.
+
+## Kiểm chứng trên bản sao
+
+Thử `scan`, `apply`, `update`, `restore` bằng `VietHoa.exe` trên bản sao bốn tệp. So sánh tất cả 28.115 mục đóng gói có offset: 85 mục thay đổi, chỉ thuộc `dist`; 75 tệp JS đã qua kiểm tra cú pháp `node --check`. Cả 3.055 khóa của bảy bảng giao diện chính có giá trị, khớp khóa gốc, không còn chữ Hán trong giá trị và giữ biến. Đã đối chiếu 5 câu ghép Trang chủ, nhãn menu, phần Đồng bộ và nhánh xử lý của từng nút trong mã được đóng gói. Đã thử tên trùng, lỗi khi thay gói thứ hai và đối chiếu SHA-256 cả bốn tệp sau khôi phục.
+
+Đã kiểm tra DACL kế thừa và DACL có thêm quyền riêng cho tệp trước khi cài, sau khi cài và sau khôi phục. Sau khi sửa quyền đọc trên máy cài đặt, đã xác nhận cửa sổ chính vivo Office hiển thị và phản hồi dưới tài khoản thường. Chưa kiểm tra từng cửa sổ khi kết nối điện thoại. Bảng dịch `vi-VN.qm` có tên trong các mô-đun Qt riêng; chưa xác minh bản nội địa có chọn chúng khi chạy. Công cụ không sửa DLL/EXE.
+
+## Đối chiếu hiện vật (REA, phân tích tĩnh)
+
+- Lịch: `ev_81c8b2e7485afbe2af05a985ca16946d001da49374a36c4fcf27b085063167b0` (phân tích tĩnh sáu tệp `15.js`, `36.js`, `167.js`, `176.js`, `138.js`, `app-modules.js` trong ASAR gốc). Đã đối chiếu riêng các nhãn ngày âm và 24 tiết khí. Việc hiển thị lại ngày không chuyển đổi dữ liệu lịch sang múi giờ hay ngày lễ Việt Nam.
+- v1.2.0: `ev_dfebe27d88e147cbb2fccd5814b598dea0a91be7fb6028934f64159d3ca63f50` (chọn `137.js`, `app-components.js`, `renderer.js` trong ASAR gốc để đối chiếu Trang chủ và Đồng bộ). Đây là phạm vi chọn lọc; các tệp khác được rà bằng chỉ mục Acorn và kiểm tra tài nguyên riêng.
+- PC Suite: `ev_6b0efe0175c1696986dd4646ad8c26d5817de03927f664d79af3a689b3c877c4` (manifest và bảng locale được chọn). REA ghi nhận 35 sai khác dữ liệu toàn vẹn trong lần kiểm kê gói, gồm tệp thư viện unpacked. Các mục `dist/electron` có metadata được đối chiếu riêng trước khi xử lý. Mã nhận diện gói gốc: `d0f66da5c541eb9974e5787713a27cc9cd3c8d4d605666f8fafeb196b61ce9a9`.
+- vivoControl: `ev_70dcd132db81cd992b87f3f10f179cd74a62773d357932b6fc55c1c6c59bea3a` (manifest; các bảng được đọc riêng). Mã nhận diện gói gốc: `c60ba01af233e362490d465010f4aaba78e9a73183ca6c58f71d9148ed7e13d6`.
+- Kiểm kê tài nguyên PE của màn hình, camera, cuộc gọi: `ev_fee0d965d12a9afbe0326464aeaaa5166d83bfb3a7b25b159354060ab7b08db3`, `ev_8e5ecf6d534b45b859f586533e8b888bf99e6f7449ce01a168d3c5f0085ab322`, `ev_c99aa2192f65fe06c6100ec1ae7e4fd19fb6c0df83b15e4fd31e1c71dc0e9cea`. Kiểm kê PE không cho biết quyết định chọn ngôn ngữ lúc chạy.

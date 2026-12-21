@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.exe
+*.spec
+build/
+dist/
+*.tmp
+*.bak
+*.asar
+*.rcc
+*.log
+_VietHoa_vivo/
+tuy-chinh.json
+Thumbs.db
+.venv/

@@ -1,0 +1,41 @@
+VIỆT HÓA VIVO OFFICE / PC SUITE 7.2.1 – WINDOWS · v1.2.0
+
+1. Thoát hẳn vivo Office ở khay hệ thống (cạnh đồng hồ). Đóng cả phiên
+   chiếu màn hình, camera, gọi điện và điều khiển PC nếu đang dùng.
+2. Nhấp phải vào VietHoa.exe > Run as administrator (Chạy với quyền quản trị).
+3. Công cụ tự quét C:\Program Files (x86)\pcsuite. Nếu cài nơi khác,
+   nhấn Chọn… và trỏ tới thư mục có pcsuite.exe.
+4. Cài lần đầu: nhấn Việt hóa. Nếu đã dùng bản Việt hóa cũ của công cụ
+   này, nhấn Cập nhật. Đợi báo hoàn tất rồi mở lại vivo Office như bình thường.
+
+TÙY CHỈNH
+Nhấn Từ điển, tìm bằng tiếng Trung hoặc tiếng Việt không dấu, chọn dòng,
+sửa rồi nhấn Lưu bản dịch. Giữ nguyên các biến như {0}, {1}, XX, YY. Tùy chỉnh
+được lưu tại tuy-chinh.json cạnh VietHoa.exe và áp dụng cho những chỗ có
+cùng câu gốc. Nếu đã Việt hóa, nhấn Cập nhật để áp dụng thay đổi.
+Để dùng lại từ điển mặc định, đổi tên tuy-chinh.json rồi mở lại công cụ.
+
+KHÔI PHỤC
+Thoát ứng dụng, mở VietHoa.exe, nhấn Khôi phục. Công cụ kiểm tra mã SHA-256
+của tệp trước khi phục hồi. Bản gốc nằm trong pcsuite\_VietHoa_vivo.
+Giữ thư mục này để khôi phục và cập nhật. Cần khoảng 1,1 GB trống khi cài.
+
+Nếu bị ngắt giữa chừng, mở lại công cụ và chọn Khôi phục trước khi thử lại.
+Nên khôi phục trước khi cập nhật vivo Office. Nếu phần mềm đã cập nhật
+và tài nguyên không còn khớp, công cụ dừng để tránh ghi đè phiên bản mới.
+
+PHẠM VI
+Công cụ dùng ngoại tuyến, dành cho vivo PC Suite 7.2.1 bản Trung Quốc
+và vivoControl 3.0.6 đi kèm. Không cần cài Python hoặc nhập khóa API.
+Bao gồm thanh bên, thẻ Trang chủ, Đám mây, Cài đặt > Đồng bộ, ghi chú,
+soạn thảo, kết nối, quản lý tệp, ghi âm, thông báo, Lịch, Album, sao lưu,
+cửa sổ phụ, điều khiển từ xa, màn hình riêng tư và hộp chọn camera.
+
+Số mục trong công cụ là số trường từ điển và vị trí nhãn trong tài nguyên,
+có lặp lại giữa các cửa sổ. Đây không phải tỷ lệ bao phủ từng màn hình.
+Chữ trong ảnh/video, trang tải từ mạng, nội dung điện thoại và một số
+cửa sổ riêng như chiếu màn hình hay cuộc gọi có thể vẫn là tiếng Trung.
+Không thay đổi khu vực, máy chủ tài khoản hoặc bản phát hành của vivo.
+
+Mã nguồn: https://github.com/lquan-tech/vivo-office-vi
+Khi sử dụng, chỉ cần VietHoa.exe và tuy-chinh.json nếu bạn có sửa bản dịch.
