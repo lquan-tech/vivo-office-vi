@@ -1,4 +1,4 @@
-VIỆT HÓA VIVO OFFICE / PC SUITE 7.2.1 – WINDOWS · v1.3.0
+VIỆT HÓA VIVO OFFICE / PC SUITE 7.2.1 – WINDOWS · v1.3.1
 
 1. Thoát hẳn vivo Office ở khay hệ thống (cạnh đồng hồ). Đóng cả phiên
    chiếu màn hình, camera, gọi điện và điều khiển PC nếu đang dùng.
@@ -38,7 +38,9 @@ có lặp lại giữa các cửa sổ. Đây không phải tỷ lệ bao phủ 
 Chữ trong ảnh/video, trang tải từ mạng, nội dung điện thoại, tên thiết bị
 camera ảo trong ứng dụng bên thứ ba và các cửa sổ Qt riêng (chiếu màn hình,
 cuộc gọi) vẫn dùng tiếng Trung ở bản nội địa.
-Không thay đổi khu vực, máy chủ tài khoản hoặc bản phát hành của vivo.
+Hộp đăng nhập dùng tùy chọn tiếng Việt của trang tài khoản vivo. Mã vùng
+mặc định vẫn là +86. Bản dịch không đổi khu vực hoặc máy chủ tài khoản.
+Một số nhãn có thể thay đổi khi vivo cập nhật trang đăng nhập.
 
 Mã nguồn: https://github.com/lquan-tech/vivo-office-vi
 Khi sử dụng, chỉ cần VietHoa.exe và tuy-chinh.json nếu bạn có sửa bản dịch.

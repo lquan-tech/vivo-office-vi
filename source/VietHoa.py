@@ -149,7 +149,7 @@ class Window:
         style.configure("TProgressbar",background=BLUE, troughcolor="#dce5f3", borderwidth=0)
         outer = tk.Frame(root,bg=BG,padx=24,pady=22)
         outer.pack(fill="both", expand=True)
-        self.line(outer,"vivo Office  /  PC Suite 7.2.1    ·    Việt hóa 1.3.0",BLUE,10,True)
+        self.line(outer,"vivo Office  /  PC Suite 7.2.1    ·    Việt hóa 1.3.1",BLUE,10,True)
         self.line(outer,"Việt hóa giao diện",FG,21,True)
         self.line(outer,"Thoát ứng dụng ở khay hệ thống trước khi cài hoặc khôi phục.",MUTED)
         block = tk.Frame(outer,bg="white",padx=18,pady=16)

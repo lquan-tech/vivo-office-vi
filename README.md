@@ -17,6 +17,8 @@ Công cụ tiếng Việt dành cho **vivo Office / PC Suite 7.2.1 bản Trung Q
 
 ## Phạm vi
 
+**1.3.1** bổ sung tiếng Việt cho hộp đăng nhập. Trang tài khoản chính thức của vivo được mở với ngôn ngữ `vi_VN`. Công cụ dịch thêm một số nhãn, gợi ý nhập liệu và phần giới thiệu bên trái. Máy chủ tài khoản và mã vùng mặc định vẫn theo bản nội địa.
+
 Phiên bản 1.3.0 mở rộng bản dịch cho các màn hình khi kết nối điện thoại/máy tính bảng: bảng thiết bị, cài đặt **Chuyển tiếp**, hộp thoại sao lưu ảnh/video và sao lưu toàn bộ thiết bị, hướng dẫn kết nối USB, thông báo lỗi kết nối và giới hạn truyền tệp qua đám mây, đồng thời rút gọn các nhãn bị xuống dòng.
 
 Bản này cũng bổ sung lời nhắc và thông báo cuộc họp trong Lịch, trạng thái chép lời trong Ghi âm, chia sẻ Ghi chú qua liên kết, hạn dùng dung lượng đám mây và thông báo khi quản lý ảnh, tệp.

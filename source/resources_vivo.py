@@ -225,6 +225,8 @@ class Catalog:
         data = b"".join(parts)
         if filename.startswith(PC):
             name = filename[len(PC):]
+            if name == "renderer.js":
+                data = login_display(data, self)
             data = connection_display(name, data)
             data = display_templates(name, data)
             return calendar_display(name, data, self)
@@ -304,6 +306,34 @@ def editor(archive, catalog):
 def replace_one(src, old, new, where):
     require(src.count(old) == 1, f"Gói không tương thích: {where}")
     return src.replace(old, new, 1)
+
+
+def login_display(data, catalog):
+    # Chỉ chọn ngôn ngữ trong URL của hộp đăng nhập PC, giữ nguyên vùng,
+    # client_id, địa chỉ tài khoản, địa chỉ trả về và ngôn ngữ của hệ thống.
+    data = replace_one(data, b'&lang=${this.lang}&pcsuite_version=${n}',
+                       b'&lang=vi_VN&pcsuite_version=${n}', 'loginUrl')
+    # Dữ liệu tải về thay thế nội dung dự phòng. Giữ ảnh, thứ tự và ID gốc.
+    captions = {
+        "devices": [catalog.tr("跨设备互联"), catalog.tr("镜像投屏、跨端管理传输文件，协同更流畅")],
+        "XIAO_V": [catalog.tr("蓝心小V"), catalog.tr("智能办公助手")],
+        "DATA_SYNC": [catalog.tr("多端同步数据"), catalog.tr("原子笔记、日历、相册多端同步，创作更高效")],
+    }
+    old = b'this.swipers=e.map(e=>({title:e.value.title,desc:e.value.desc,url:e.url,slideId:e.value.slideId}))'
+    new = (b'this.swipers=e.map(e=>{const {title,desc,slideId}=e.value,labels=' + compact(captions)
+           + ''',pair=title==="跨设备互联"?labels.devices:
+              slideId==="XIAO_V"||title==="蓝心小V"?labels.XIAO_V:
+              slideId==="DATA_SYNC"||title==="多端同步数据"||title==="数据同步"?labels.DATA_SYNC:[title,desc];
+              return {title:pair[0],desc:pair[1],url:e.url,slideId}})'''.encode())
+    return replace_one(data, old, new, 'loginSwiper')
+
+
+def login_labels(archive):
+    filename = PC + "preload-welcome.js"
+    raw = archive.read(filename)
+    require(hashlib.sha256(raw).hexdigest() == "e951249ffbe8d7afafa7836dc8d901445bacd14d91c28bddfb0e7ab8b1d86d7c",
+            "Gói giao diện đăng nhập đã thay đổi.")
+    return raw + b"\n;" + (DATA / "login-vi.js").read_bytes().replace(b"\r\n", b"\n")
 
 
 def connection_display(file, data):
@@ -516,6 +546,7 @@ def app_edits(archive, catalog):
     tables = {g: catalog.merge(g, data, vi.get(g, {})) for g,data in cn.items() if data}
     components = PC + "app-components.js"
     edits = {PC+"locales/zh_CN/framework.json": compact(tables["framework"]), **tiny,
+             PC+"preload-welcome.js": login_labels(archive),
              components: component_labels(catalog.labels(components, archive.read(components)), catalog)}
     for path in catalog.index.keys() | {PC + p for p in RENDERERS}:
         if not path.startswith(PC) or path == components:
