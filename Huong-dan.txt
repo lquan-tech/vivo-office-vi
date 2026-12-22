@@ -1,4 +1,4 @@
-VIỆT HÓA VIVO OFFICE / PC SUITE 7.2.1 – WINDOWS · v1.2.0
+VIỆT HÓA VIVO OFFICE / PC SUITE 7.2.1 – WINDOWS · v1.3.0
 
 1. Thoát hẳn vivo Office ở khay hệ thống (cạnh đồng hồ). Đóng cả phiên
    chiếu màn hình, camera, gọi điện và điều khiển PC nếu đang dùng.
@@ -28,13 +28,16 @@ PHẠM VI
 Công cụ dùng ngoại tuyến, dành cho vivo PC Suite 7.2.1 bản Trung Quốc
 và vivoControl 3.0.6 đi kèm. Không cần cài Python hoặc nhập khóa API.
 Bao gồm thanh bên, thẻ Trang chủ, Đám mây, Cài đặt > Đồng bộ, ghi chú,
-soạn thảo, kết nối, quản lý tệp, ghi âm, thông báo, Lịch, Album, sao lưu,
-cửa sổ phụ, điều khiển từ xa, màn hình riêng tư và hộp chọn camera.
+soạn thảo, kết nối thiết bị (bảng điều khiển thiết bị, chuyển tiếp, sao lưu
+ảnh/video và toàn bộ thiết bị, hướng dẫn USB, giới hạn và lỗi truyền tệp),
+quản lý tệp, ghi âm, thông báo, Lịch, Album, cửa sổ phụ, điều khiển từ xa,
+màn hình riêng tư và hộp chọn camera.
 
 Số mục trong công cụ là số trường từ điển và vị trí nhãn trong tài nguyên,
 có lặp lại giữa các cửa sổ. Đây không phải tỷ lệ bao phủ từng màn hình.
-Chữ trong ảnh/video, trang tải từ mạng, nội dung điện thoại và một số
-cửa sổ riêng như chiếu màn hình hay cuộc gọi có thể vẫn là tiếng Trung.
+Chữ trong ảnh/video, trang tải từ mạng, nội dung điện thoại, tên thiết bị
+camera ảo trong ứng dụng bên thứ ba và các cửa sổ Qt riêng (chiếu màn hình,
+cuộc gọi) vẫn dùng tiếng Trung ở bản nội địa.
 Không thay đổi khu vực, máy chủ tài khoản hoặc bản phát hành của vivo.
 
 Mã nguồn: https://github.com/lquan-tech/vivo-office-vi

@@ -174,7 +174,10 @@ class Catalog:
         for offset, size, raw, kind, *form in item["fields"]:
             require(end <= offset and offset + size <= len(data), "Lỗi chỉ mục giao diện.")
             source = raw.strip()
-            if form == ["sync-off"]:
+            if len(form) == 2 and form[0] == "as":
+                # Một nhãn ghép có thể cần cả câu, thay vì dịch riêng từng từ.
+                source = form[1]
+            elif form == ["sync-off"]:
                 source = "关闭同步"
             elif form == ["permanent"]:
                 source = "永久操作"
@@ -186,7 +189,13 @@ class Catalog:
                 source = "周" + source
             elif form == ["relative-day"]:
                 source += "天"
-            if form == ["space"]:
+            if form == ["comma"]:
+                text = ", "
+            elif form == ["period"]:
+                text = "."
+            elif form == ["break"]:
+                text = ". "
+            elif form == ["space"]:
                 text = " "
             elif form == ["omit"]:
                 text = ""
@@ -215,7 +224,10 @@ class Catalog:
         parts.append(data[end:])
         data = b"".join(parts)
         if filename.startswith(PC):
-            return calendar_display(filename[len(PC):], data, self)
+            name = filename[len(PC):]
+            data = connection_display(name, data)
+            data = display_templates(name, data)
+            return calendar_display(name, data, self)
         return data
 
 
@@ -294,6 +306,103 @@ def replace_one(src, old, new, where):
     return src.replace(old, new, 1)
 
 
+def connection_display(file, data):
+    """Điều chỉnh câu ghép ở nơi hiển thị, giữ kiểu thiết bị và thao tác gốc."""
+    if file == "app-components.js":
+        # Tab gửi dùng chung cho điện thoại và máy tính bảng. Tên tiếng Việt
+        # đã bao gồm cả hai, không nối thêm “/Máy tính bảng” vào cuối nhãn.
+        label = b'e._s(e.$t("fileManager.chuan-shu-dao-shou-ji-ping-ban"))'
+        suffix = b'+e._s(e.isExport&&e.isBlockPad?"":"/"+e.$t("connection.ping-ban"))'
+        return replace_one(data, label + suffix, label, file)
+    if file == "app-modules.js":
+        tail = b'${d}`,m="";switch(i){case l.BACKUP_STATUS.START:'
+        data = replace_one(data, tail, tail.replace(b'${d}', b'${d.toLowerCase()}'), file)
+        # Tên thiết bị đứng giữa câu. Giữ chữ hoa ở đầu tiêu đề kết nối USB.
+        mid = b'+e._s(e.deviceTypeDesc)'
+        require(data.count(mid) == 9, "Sai số nhãn thiết bị trong hướng dẫn sao lưu.")
+        data = data.replace(mid, b'+e._s(e.deviceTypeDesc.toLowerCase())')
+        stamp = b'.format("YYYY/MM/DD HH:mm")'
+        for start in (b'formateRecordTime(e){', b'.dateFormatter=function(e){'):
+            pos = data.index(start)
+            end = data.index(b'}', pos)
+            data = data[:pos] + replace_one(data[pos:end], stamp, b'.format("DD/MM/YYYY HH:mm")', file) + data[end:]
+    if file in ("136.js", "components-connection.js"):
+        data = replace_one(data, b'+e.deviceTypeDesc+', b'+e.deviceTypeDesc.toLowerCase()+', file)
+        # Bảng Ghi chú dùng {1} nhưng lời gọi bản nội địa chỉ cấp một tham số.
+        key = b'"connection.appUnavailableTipsText1",'
+        data = replace_one(data, key + b'[e.deviceTypeDesc]', key + b'["",e.deviceTypeDesc.toLowerCase()]', file)
+        # Chỉ đổi cách viết trong lời hướng dẫn. deviceTypeDesc còn được gửi
+        # tới cửa sổ camera nên không thay giá trị chung của getter.
+        pattern = (rb'("connection\.(?:superClipTips2?|notifyRelayUnavailableTips[15]|pictureRelayTips|'
+                   rb'noteRelayTips|appUnavailableTipsText4|noteInterflowTips-01|shareCameraDesc|'
+                   rb'cameraPreviewBtnText|shareCameraEnableCameraService)",\[)e\.deviceTypeDesc\b')
+        data, count = re.subn(pattern, rb'\g<1>e.deviceTypeDesc.toLowerCase()', data)
+        require(count == 15, f"Sai số nhãn chuyển tiếp: {file} ({count})")
+    if file == "app-connection.js":
+        data, count = re.subn(rb'\$\{t\}([^`]*`\);return i\|\|n\.isVPNOpened)',
+                              rb'${t.toLowerCase()}\1', data)
+        require(count == 1, "Sai mẫu hướng dẫn Bluetooth.")
+        for old, new in (
+            ('`当前${null==t?void 0:t.mobileDeviceName}正在连接，请稍后在发起连接。`',
+             '`Thiết bị ${null==t?void 0:t.mobileDeviceName} đang kết nối. Vui lòng thử lại sau.`'),
+            ('`设备占线，${o.mobileDeviceName}已连接`',
+             '`Thiết bị đang bận. ${o.mobileDeviceName} đã kết nối.`'),
+        ):
+            data = replace_one(data, old.encode(), new.encode(), file)
+    return data
+
+
+def display_templates(file, data):
+    """Các mẫu dùng chung giữa cửa sổ chính, cửa sổ con và bản xem trước."""
+    def one(old, new):
+        nonlocal data
+        data = replace_one(data, old.encode(), new.encode(), file + ": " + old[:35])
+
+    if file in ("renderer.js", "child-window.js", "module-share-preview.js", "main.js"):
+        # getAppName cũng đặt tên thư mục sao lưu. Chỉ đổi tiêu đề báo lỗi.
+        wrapper, module = {"renderer.js": ("o", "i"), "main.js": ("a", "r")}.get(file, ("r", "n"))
+        title = f'title:{wrapper}({module}.getAppName()'
+        one(title + '),message:', title + '.replace("vivo办公套件","vivo Office")),message:')
+    if file in ("app-components.js", "135.js"):
+        one('||"XXXX")', '||"Mục này")')
+    if file in ("app-modules.js", "134.js"):
+        for old, new in (('来自录音机', 'Từ ứng dụng Ghi âm'),
+                         ('${t.unifiedProgress}%）。`', '${t.unifiedProgress}%).`'),
+                         ('${i}。`', '${i}.`')):
+            require(data.count(old.encode()) == 2, f"Sai mẫu ghi âm: {file} ({old})")
+            data = data.replace(old.encode(), new.encode())
+        one('`（${e.percent}%）`', '` (${e.percent}%)`')
+    if file in ("renderer.js", "child-window.js", "module-share-preview.js", "app-modules-note.js"):
+        date = "i" if file == "renderer.js" else "n"
+        one(f'`${{{date}.getMonth()+1}}月${{{date}.getDate()}}日 ',
+            f'`${{{date}.getDate()}}/${{{date}.getMonth()+1}} ')
+    if file in ("renderer.js", "14.js"):
+        tag = "l" if file == "renderer.js" else "i"
+        one('`含有${'+tag+'.value}的笔记、待办`', '`Ghi chú và việc cần làm chứa ${'+tag+'.value}`')
+        for name in (tag, "e"):
+            one('`含有${'+name+'.value}的笔记`', '`Ghi chú chứa ${'+name+'.value}`')
+    if file == "renderer.js":
+        for source, label in (("钉钉日程", "Lịch DingTalk"), ("iCloud", "iCloud"),
+                              ("飞书", "Feishu"), ("CalDAV账号", "Tài khoản CalDAV")):
+            one('`'+source+'（${e.account}）`', '`'+label+' (${e.account})`')
+        one(r'`意见反馈 \n${e.typeName}：${e.description}。\n反馈码：${e.extractCode}`',
+            r'`Phản hồi\n${e.typeName}: ${e.description}\nMã phản hồi: ${e.extractCode}`')
+        # Chỉ đổi thứ tự ngày/tháng trong danh sách gói dung lượng.
+        for obj, prefix in (("l", "new Date(e.time),i="), ("i", "new Date(e.expireMills),t="),
+                            ("a", "new Date(e.startTime),i=")):
+            old = f'{obj}.getFullYear()+"/"+({obj}.getMonth()+1)+"/"+{obj}.getDate()'
+            new = f'{obj}.getDate()+"/"+({obj}.getMonth()+1)+"/"+{obj}.getFullYear()'
+            if obj == "l":
+                one('`将于 ${'+old+'} 到期`', '`Hết hạn ngày ${'+new+'}`')
+            one(prefix + old, prefix + new)
+        one(r'${e.label.replace(/\s+/g,"")} 将于 ${t} 到期', r'${e.label.replace(/\s+/g,"")} hết hạn ngày ${t}')
+        one('${u} 将于 ${i} 生效', '${u} có hiệu lực từ ${i}')
+        one('${e.autoStr} 将于 ${i} 生效', '${e.autoStr} có hiệu lực từ ${i}')
+        one('`将于 ${i} 生效`', '`Có hiệu lực từ ${i}`')
+        one('`将于 ${i} 到期`', '`Hết hạn ngày ${i}`')
+    return data
+
+
 def calendar_display(file, data, catalog):
     """Định dạng ngày động sau khi kiểm tra SHA-256. Giữ dữ liệu âm lịch và phép so sánh gốc."""
     if file not in ("13.js", "36.js", "137.js", "138.js", "139.js", "148.js",
@@ -320,6 +429,7 @@ def calendar_display(file, data, catalog):
     # Các màn hình sự kiện so sánh kết quả formatRepeatRule với ba nhãn
     # đặc biệt. Dịch cả hai đầu, không đụng đến bộ phân tích RRULE.
     if file == "app-modules.js":
+        one('),o.join("")+', '),o.join(" ")+')
         for cn, vi in (("天", "ngày"), ("周", "tuần"), ("月", "tháng"), ("年", "năm")):
             one('r+=`每${a}' + cn + '`', 'r+=`Mỗi ${a?a+" ":""}' + vi + '`')
         one('t.formatWeekly(e.BYDAY).join("、")', 't.formatWeekly(e.BYDAY).join(", ")')
